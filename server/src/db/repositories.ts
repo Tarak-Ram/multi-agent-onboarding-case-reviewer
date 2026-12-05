@@ -174,6 +174,25 @@ export function createRepositories(db: Database.Database) {
         .run(decision.finalDecision, decision.overrideReason ?? null, id);
       if (changes === 0) refuseRunChange(id, "RUN_NOT_AWAITING_HUMAN");
       return runs.get(id);
+    },
+
+    /**
+     * Startup only: a run that is still RUNNING then was cut off. RUNNING -> FAILED, and its
+     * open step STARTED -> FAILED. Returns the number of runs changed.
+     */
+    failInterrupted(): number {
+      return db.transaction(() => {
+        db.prepare(
+          `UPDATE run_steps SET status = 'FAILED', error = 'Interrupted by a server restart'
+            WHERE status = 'STARTED' AND run_id IN (SELECT id FROM review_runs WHERE status = 'RUNNING')`
+        ).run();
+        return db
+          .prepare(
+            `UPDATE review_runs SET status = 'FAILED', finished_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+              WHERE status = 'RUNNING'`
+          )
+          .run().changes;
+      })();
     }
   };
 

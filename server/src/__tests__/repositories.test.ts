@@ -71,6 +71,22 @@ test("a case leaves PENDING_REVIEW once, and a failed transaction writes nothing
   expect(repos.actions.listByCase(CASE_ID)).toHaveLength(1);
 });
 
+test("startup marks interrupted runs and their open step FAILED, and nothing else", () => {
+  const stuck = repos.runs.create(CASE_ID, "REVIEW_ON_EXCEPTION").id;
+  repos.steps.start(stuck, "RISK", 1, {});
+  const waiting = repos.runs.create(CASE_ID, "HUMAN_APPROVAL_REQUIRED").id;
+  repos.runs.finish(waiting, { status: "AWAITING_HUMAN", recommendation });
+
+  expect(repos.runs.failInterrupted()).toBe(1);
+
+  expect(repos.runs.get(stuck)).toMatchObject({
+    status: "FAILED",
+    steps: [{ status: "FAILED", error: "Interrupted by a server restart" }]
+  });
+  expect(repos.runs.get(waiting).status).toBe("AWAITING_HUMAN");
+  expect(repos.runs.failInterrupted()).toBe(0);
+});
+
 test("run history is newest first and unknown ids are not found", () => {
   const older = repos.runs.create(CASE_ID, "REVIEW_ON_EXCEPTION").id;
   const newer = repos.runs.create(CASE_ID, "REVIEW_ON_EXCEPTION").id;
