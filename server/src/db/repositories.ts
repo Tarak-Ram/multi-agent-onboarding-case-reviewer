@@ -162,16 +162,20 @@ export function createRepositories(db: Database.Database) {
       return runs.get(id);
     },
 
-    /** AWAITING_HUMAN -> COMPLETED, once only. The system recommendation is kept. */
+    /**
+     * AWAITING_HUMAN -> COMPLETED, or FAILED -> COMPLETED when an override reason is given.
+     * Once only. The system recommendation is kept.
+     */
     decide(id: string, decision: HumanDecision): Run {
       const { changes } = db
         .prepare(
           `UPDATE review_runs
-              SET status = 'COMPLETED', final_decision = ?, decided_by = 'HUMAN', override_reason = ?,
-                  finished_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-            WHERE id = ? AND status = 'AWAITING_HUMAN'`
+              SET status = 'COMPLETED', final_decision = @finalDecision, decided_by = 'HUMAN',
+                  override_reason = @overrideReason, finished_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+            WHERE id = @id
+              AND (status = 'AWAITING_HUMAN' OR (status = 'FAILED' AND @overrideReason IS NOT NULL))`
         )
-        .run(decision.finalDecision, decision.overrideReason ?? null, id);
+        .run({ id, finalDecision: decision.finalDecision, overrideReason: decision.overrideReason ?? null });
       if (changes === 0) refuseRunChange(id, "RUN_NOT_AWAITING_HUMAN");
       return runs.get(id);
     },

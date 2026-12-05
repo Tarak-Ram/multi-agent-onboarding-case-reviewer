@@ -91,7 +91,8 @@ export const CreateRunRequest = z.object({ caseId: z.string().min(1), mode: Mode
 export type CreateRunRequest = z.infer<typeof CreateRunRequest>;
 
 export const DecisionRequest = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("APPROVE") }),
+  // Strict: an APPROVE that also names a decision is ambiguous, so it is refused.
+  z.strictObject({ action: z.literal("APPROVE") }),
   z.object({ action: z.literal("OVERRIDE"), decision: Decision, reason: z.string().trim().min(1) })
 ]);
 export type DecisionRequest = z.infer<typeof DecisionRequest>;

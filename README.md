@@ -113,7 +113,7 @@ A recommendation is an **exception** when it is not APPROVE or its confidence is
 
 **Termination conditions:** the Recommendation step finishes, or fails twice (run `FAILED`, shown as needing manual review). Hard limits: 2 attempts per agent and a 30-second run budget.
 
-**Run states:** `RUNNING → AWAITING_HUMAN | COMPLETED | FAILED`. A run never goes back to `RUNNING`; to review again, start a new run.
+**Run states:** `RUNNING → AWAITING_HUMAN | COMPLETED | FAILED`. A human decision moves `AWAITING_HUMAN` to `COMPLETED`, and a human override moves `FAILED` to `COMPLETED`. A run never goes back to `RUNNING`; to review a pending case again, start a new run.
 
 **Case status (changed only by the Action Executor):** `PENDING_REVIEW → APPROVED | REJECTED | IN_MANUAL_REVIEW`
 
@@ -132,7 +132,7 @@ All responses use `{ ok: true, data }` or `{ ok: false, error: { code, message, 
 | POST | `/api/runs` | Start a review: `{ caseId, mode }` |
 | GET | `/api/runs/:id` | Run with recommendation and trace |
 | GET | `/api/cases/:id/runs` | Run history for a case |
-| POST | `/api/runs/:id/decision` | `{ action: "APPROVE" \| "OVERRIDE", decision?, reason? }`; returns 409 if the run is not waiting |
+| POST | `/api/runs/:id/decision` | `{ action: "APPROVE" \| "OVERRIDE", decision?, reason? }`; a `FAILED` run accepts only `OVERRIDE`; a decided run returns 409 |
 
 ---
 

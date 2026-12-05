@@ -143,22 +143,26 @@ function settle(state: WorkflowState, recommendation: Recommendation, { repos, p
   });
 }
 
-/** A reviewer approves the recommendation, or overrides it with a reason. */
+/**
+ * A reviewer approves the recommendation, or overrides it with a reason. A FAILED run has no
+ * recommendation, so it accepts only an override.
+ */
 export function decideRun(runId: string, request: DecisionRequest, { repos, policy }: Deps): Run {
   const human = DecisionRequest.parse(request);
 
-  // If the action is refused, the whole transaction rolls back and the run stays AWAITING_HUMAN.
+  // If the action is refused, the whole transaction rolls back and the run keeps its status.
   return repos.transaction(() => {
     const { status, recommendation } = repos.runs.get(runId);
-    if (status !== "AWAITING_HUMAN" || !recommendation) {
-      throw new ConflictError("RUN_NOT_AWAITING_HUMAN", `Run ${runId} is ${status}`);
+    if (status === "FAILED" && human.action !== "OVERRIDE") {
+      throw new ConflictError("RUN_FAILED_NEEDS_OVERRIDE", `Run ${runId} failed: there is nothing to approve`);
     }
-    const run = repos.runs.decide(
-      runId,
+    const choice =
       human.action === "OVERRIDE"
         ? { finalDecision: human.decision, overrideReason: human.reason }
-        : { finalDecision: recommendation.decision }
-    );
+        : recommendation && { finalDecision: recommendation.decision };
+    if (!choice) throw new ConflictError("RUN_NOT_AWAITING_HUMAN", `Run ${runId} is ${status}`);
+
+    const run = repos.runs.decide(runId, choice); // refuses RUNNING and COMPLETED runs
     executeRunDecision(repos, runId, policy.level);
     return run;
   });

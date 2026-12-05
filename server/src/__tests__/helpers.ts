@@ -4,9 +4,26 @@ import { documentAgent } from "../agents/documentAgent";
 import { identityAgent } from "../agents/identityAgent";
 import { recommendationAgent } from "../agents/recommendationAgent";
 import { riskAgent } from "../agents/riskAgent";
+import { openDatabase } from "../db/db";
+import { createRepositories } from "../db/repositories";
 import { SEED_CASES } from "../db/seedCases";
 import type { LlmClient } from "../llm/LlmClient";
 import { MockLlmClient } from "../llm/MockLlmClient";
+import { autonomyPolicy } from "../orchestrator/autonomy";
+import { defaultAgents, type Deps } from "../orchestrator/supervisor";
+
+/** Everything the app needs, on a fresh, seeded in-memory database. */
+export function testDeps(): Deps {
+  const repos = createRepositories(openDatabase(":memory:"));
+  SEED_CASES.forEach((c) => repos.cases.insert(c));
+  return {
+    repos,
+    agents: defaultAgents,
+    llm: new MockLlmClient(),
+    policy: autonomyPolicy,
+    now: () => new Date("2026-06-15T12:00:00Z")
+  };
+}
 
 export const context = (llm: LlmClient = new MockLlmClient()): AgentContext => ({
   runId: "run_test",
