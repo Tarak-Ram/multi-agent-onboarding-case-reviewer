@@ -75,6 +75,18 @@ export type CaseSummary = z.infer<typeof CaseSummary>;
 export const CaseDetail = OnboardingCase.extend({ status: CaseStatus });
 export type CaseDetail = z.infer<typeof CaseDetail>;
 
+export const CaseAction = z.object({
+  id: z.number().int().positive(),
+  caseId: z.string(),
+  runId: z.string(),
+  decision: Decision,
+  actor: Actor,
+  policyLevel: z.number().int().min(0).max(3),
+  reason: z.string().optional(),
+  createdAt: z.iso.datetime()
+});
+export type CaseAction = z.infer<typeof CaseAction>;
+
 export const CreateRunRequest = z.object({ caseId: z.string().min(1), mode: Mode });
 export type CreateRunRequest = z.infer<typeof CreateRunRequest>;
 
