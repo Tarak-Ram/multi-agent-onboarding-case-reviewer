@@ -1,0 +1,24 @@
+{
+  "name": "multi-agent-onboarding-case-reviewer",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.9 <23"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"npm run dev -w server\" \"npm run dev -w web\"",
+    "seed": "npm run seed -w server",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

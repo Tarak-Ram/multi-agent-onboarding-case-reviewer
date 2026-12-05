@@ -19,7 +19,7 @@ A full-stack TypeScript application where specialised AI agents review a **synth
 
 ## Setup
 
-**Requirements:** Node.js 20+, npm 10+
+**Requirements:** Node.js 22 (22.9 or later), npm 10+
 
 ```bash
 git clone <repo-url>
