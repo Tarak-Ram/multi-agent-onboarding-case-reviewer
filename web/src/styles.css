@@ -1,0 +1,79 @@
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cases {
+  list-style: none;
+  padding: 0;
+}
+
+.cases button {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 2px solid #ccc;
+  text-align: left;
+}
+
+.cases button[aria-current="true"] {
+  border-color: #1a56db;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.error {
+  color: #b00020;
+}
