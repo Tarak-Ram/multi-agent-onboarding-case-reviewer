@@ -349,7 +349,7 @@ Do not rely on any of these.
 
 | Tool | Used for |
 | --- | --- |
-| Claude Code (Anthropic) | Writing the code, tests and this README from step-by-step prompts based on `docs/planning`, and running the checks |
+| Claude Code (Anthropic), using Claude Sonnet 5.5 | Writing the code, tests and this README from step-by-step prompts based on `docs/planning`, and running the checks |
 
 <!-- Add any other tools you used. -->
 
